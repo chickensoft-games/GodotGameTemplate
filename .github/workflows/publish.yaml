@@ -5,9 +5,6 @@ on:
   # This can be automatically dispatched by self_update.yaml
   workflow_call:
     secrets:
-      NUGET_API_KEY:
-        description: "NuGet API Key"
-        required: true
       GH_BASIC:
         description: "GitHub Personal Access Token"
         required: true
@@ -16,6 +13,9 @@ jobs:
   publish:
     name: '📦 Publish to Nuget'
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: '🧾 Checkout'
         uses: actions/checkout@v4
@@ -31,6 +31,12 @@ jobs:
           # Use the .NET SDK from global.json in the root of the repository.
           global-json-file: global.json
       
+      - name: 🔑 Log in to Nuget
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: joannabanana
+
       - name: 📦 Publish
         id: publish_nuget
         run: |
@@ -43,4 +49,4 @@ jobs:
           echo "📦 Publishing package: $nuget_package"
           
           # publish the nuget package
-          dotnet nuget push "$nuget_package" --api-key ${{ secrets.NUGET_API_KEY }}  --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push "$nuget_package" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}  --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -102,8 +102,10 @@ jobs:
 
   release:
     uses: './.github/workflows/publish.yaml'
+    permissions:
+      id-token: write
+      contents: read
     needs: self_update
     if: needs.self_update.outputs.changed == 1
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
       GH_BASIC: ${{ secrets.GH_BASIC }}
